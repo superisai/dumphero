@@ -20,6 +20,7 @@ function source(ref, utm) {
   const u = String(utm || '').toLowerCase().replace(/[^a-z0-9_\-.]/g, '').slice(0, 30);
   if (u) {
     if (/^(gbp|google_?business|gmb)$/.test(u)) return 'Google Business Profile';
+    if (/^(gads|google_?ads|adwords)$/.test(u)) return 'Google Ads';
     if (u === 'qr' || u.startsWith('qr')) return 'QR code (' + u + ')';
     return 'Tagged: ' + u;
   }
