@@ -1,7 +1,7 @@
 // Serves /portal/leads: which pages and sources bring in calls, texts, emails and quote requests.
 const C = require('./_lib/core');
 
-const LABEL = { call: 'Calls', text: 'Texts', email: 'Emails', quote: 'Quote forms' };
+const LABEL = { call: 'Call tap', text: 'Text tap', email: 'Email tap', quote: 'Quote forms' };
 const LEADS = ['call', 'text', 'quote', 'email'];
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -98,19 +98,19 @@ module.exports = async (req, res) => {
 <div class="tiles">
 <div class="tile"><b>${tot.visit}</b><span>Visits</span></div>
 <div class="tile"><b>${tot.view}</b><span>Page views</span></div>
-<div class="tile hi"><b>${tot.call}</b><span>Call taps</span></div>
-<div class="tile hi"><b>${tot.text}</b><span>Text taps</span></div>
+<div class="tile hi"><b>${tot.call}</b><span>Call button taps</span></div>
+<div class="tile hi"><b>${tot.text}</b><span>Text button taps</span></div>
 <div class="tile hi"><b>${tot.quote}</b><span>Quote forms sent</span></div>
-<div class="tile"><b>${tot.email}</b><span>Email taps</span></div>
-<div class="tile"><b>${rate}</b><span>Visits that became a lead</span></div>
+<div class="tile"><b>${tot.email}</b><span>Email button taps</span></div>
+<div class="tile"><b>${rate}</b><span>Visits with a tap or quote form</span></div>
 </div>
 <h2>Where leads come from</h2>
-<div class="box"><table><tr><th>Source</th><th class="n">Visits</th><th class="n">Calls</th><th class="n">Texts</th><th class="n">Quotes</th><th class="n">Emails</th><th class="n">Leads</th></tr>${srcRows || empty(7, 'No visits recorded yet.')}</table></div>
+<div class="box"><table><tr><th>Source</th><th class="n">Visits</th><th class="n">Call taps</th><th class="n">Text taps</th><th class="n">Quotes</th><th class="n">Email taps</th><th class="n">Leads</th></tr>${srcRows || empty(7, 'No visits recorded yet.')}</table></div>
 <h2>Pages</h2>
-<div class="box"><table><tr><th>Page</th><th class="n">Views</th><th class="n">Landed here</th><th class="n">Calls</th><th class="n">Texts</th><th class="n">Quotes</th><th class="n">Emails</th><th class="n">Leads</th></tr>${pageRows || empty(8, 'No page views recorded yet.')}</table></div>
-<h2>Latest lead actions</h2>
+<div class="box"><table><tr><th>Page</th><th class="n">Views</th><th class="n">Landed here</th><th class="n">Call taps</th><th class="n">Text taps</th><th class="n">Quotes</th><th class="n">Email taps</th><th class="n">Leads</th></tr>${pageRows || empty(8, 'No page views recorded yet.')}</table></div>
+<h2>Latest taps and quote forms</h2>
 <div class="box"><table><tr><th>When</th><th>Action</th><th>Page</th><th>Button</th><th>Source</th><th>First page of visit</th></tr>${logRows || empty(6, 'No calls, texts or quote requests recorded yet.')}</table></div>
-<div class="note muted">A "call" or "text" here means someone tapped the button. Quo shows whether the call actually came through. Your own visits aren't counted on any phone or computer where you've opened <a href="/?notrack">getdumphero.com/?notrack</a> once. Bots and page-speed testers are skipped. Visits from your Google Ads show as <b>Google Ads</b> automatically (Google adds a click ID to the link. Quote forms sent after an ad click are also reported to Google Ads as conversions). Other tagged sources come from links ending in <code>?utm_source=…</code>, for example <code>?utm_source=gbp</code> on your Google Business Profile or <code>?utm_source=qr-sign</code> on a printed QR code.</div>`;
+<div class="note muted"><b>Taps are not real calls or texts.</b> A tap only opens the phone or texting app, and many people back out without calling or sending. Each visitor counts once per button per visit, and each phone or computer counts as one visit per day. For real calls and texts, check Quo (832-501-9988). Quote forms are real: each one also arrives by email. Your own visits aren't counted on any phone or computer where you've opened <a href="/?notrack">getdumphero.com/?notrack</a> once. Bots and page-speed testers are skipped. Visits from your Google Ads show as <b>Google Ads</b> automatically (Google adds a click ID to the link. Quote forms sent after an ad click are also reported to Google Ads as conversions). Other tagged sources come from links ending in <code>?utm_source=…</code>, for example <code>?utm_source=gbp</code> on your Google Business Profile or <code>?utm_source=qr-sign</code> on a printed QR code.</div>`;
   res.statusCode = 200;
   res.end(page('Leads · Dump Hero', inner));
 };
