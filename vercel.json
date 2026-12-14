@@ -112,6 +112,26 @@
       "source": "/es/demolicion-de-cobertizos/",
       "destination": "/es/retiro-de-basura/",
       "permanent": true
+    },
+    {
+      "source": "/jobs/backyard-junk-removal-clear-lake-houston-tx",
+      "destination": "/jobs/backyard-junk-removal-houston-tx/",
+      "permanent": true
+    },
+    {
+      "source": "/jobs/backyard-junk-removal-clear-lake-houston-tx/",
+      "destination": "/jobs/backyard-junk-removal-houston-tx/",
+      "permanent": true
+    },
+    {
+      "source": "/es/trabajos/retiro-de-basura-del-patio-clear-lake-houston-tx",
+      "destination": "/es/trabajos/retiro-de-basura-del-patio-houston-tx/",
+      "permanent": true
+    },
+    {
+      "source": "/es/trabajos/retiro-de-basura-del-patio-clear-lake-houston-tx/",
+      "destination": "/es/trabajos/retiro-de-basura-del-patio-houston-tx/",
+      "permanent": true
     }
   ]
 }
