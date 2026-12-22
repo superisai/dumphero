@@ -288,6 +288,7 @@ footer a{color:var(--ground);font-weight:600;text-decoration:none}
 .quick-title{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;color:#fff;line-height:1}
 .qrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px}
 .qrow select{grid-column:1/-1}
+.qk-ph{grid-column:1/-1;position:relative;min-width:0}.qrow .qk-ph input{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0}.qk-ph label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;padding:8px 12px;border:2px dashed #A8A29E;border-radius:6px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;text-align:center}.qk-ph label:hover,.qk-ph:focus-within label{border-color:#FDBA74}.qk-ph:focus-within label{outline:2px solid #FDBA74;outline-offset:2px}.qk-thumbs{display:flex;flex-wrap:wrap;gap:8px}.qk-thumbs:not(:empty){margin-top:8px}.qk-thumbs div{position:relative;width:60px;height:60px;border-radius:6px;background:#57534E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.qk-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:6px}.qk-thumbs button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;color:#1B1A17;font-size:18px;line-height:1;cursor:pointer}
 .qrow select,.qrow input{min-height:48px;width:100%;box-sizing:border-box;border-radius:6px;border:1px solid #57534E;background:#fff;color:var(--ink);padding:0 12px;font-size:16px;font-family:inherit}
 .quick-msg{font-size:15px;font-weight:600;color:#FED7AA}
 .quick-msg.ok{color:#BBF7D0}
@@ -451,6 +452,7 @@ footer .col{gap:0}footer .col a{display:inline-flex;align-items:center;min-heigh
 <div class="quick-title">Get your price fast</div>
 <div class="qrow">
 <label class="sr" for="qk-service">Service</label><select id="qk-service" name="service"><option>Junk removal (from $80)</option><option>Dump trailer rental (call or text for a quote)</option><option>Cleanout</option><option>Storm or yard debris</option><option>Something else</option></select>
+<div class="qk-ph"><input class="sr" id="qk-photos" type="file" accept="image/*" multiple><label for="qk-photos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span>Add photos of your junk</span></label><div class="qk-thumbs"></div></div>
 <label class="sr" for="qk-zip">ZIP code</label><input id="qk-zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="ZIP code">
 <label class="sr" for="qk-phone">Phone number</label><input id="qk-phone" name="phone" type="tel" autocomplete="tel" placeholder="Phone number">
 <button class="btn btn-accent" type="submit">Get my price</button>
@@ -511,7 +513,7 @@ footer .col{gap:0}footer .col a{display:inline-flex;align-items:center;min-heigh
 <h3>Call or text</h3>
 <a class="ft-phone" href="tel:+18325019988">832-501-9988</a>
 <p class="ft-note">Open 24/7 · Based in Fresno, TX</p>
-<p class="ft-note">We accept cards, Apple Pay, Google Pay, cash &amp; check</p>
+<p class="ft-note">We accept cards, Zelle, Apple Pay, Google Pay, cash &amp; check</p>
 <a href="mailto:support@getdumphero.com">support@getdumphero.com</a>
 <div class="ft-social">
 <a href="/review" target="_blank" rel="noopener" aria-label="Leave Dump Hero a Google review">★ Google</a>
@@ -571,7 +573,7 @@ footer .ft-bottom a{color:#A8A29E;font-weight:400;min-height:40px;display:inline
     if (phone.replace(/\D/g,'').length < 10) { msg.className = 'quick-msg'; msg.textContent = f.getAttribute('data-err-phone'); f.querySelector('#qk-phone').focus(); return; }
     btn.disabled = true; msg.className = 'quick-msg'; msg.textContent = '…';
     var svc = f.querySelector('#qk-service').value + (city ? ' (' + city + ' page)' : '');
-    fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quick: true, phone: phone, zip: f.querySelector('#qk-zip').value.trim(), service: svc, lang: 'en' }) })
+    Promise.resolve(f.qkReady).then(function(){ return fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quick: true, photos: f.qkPhotos ? f.qkPhotos() : [], phone: phone, zip: f.querySelector('#qk-zip').value.trim(), service: svc, lang: 'en' }) }); })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || j.ok === false) throw new Error(); }); })
       .then(function(){ msg.className = 'quick-msg ok'; msg.textContent = f.getAttribute('data-ok') + ' ' + phone + '.'; f.reset(); })
       .catch(function(){ msg.className = 'quick-msg'; msg.textContent = f.getAttribute('data-err-send'); })
@@ -587,5 +589,6 @@ function where(a){var t=[['.mbar','Bottom bar'],['.menu-panel','Menu'],['header'
 s('view');
 document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';var e=h.indexOf('tel:')==0?'call':h.indexOf('sms:')==0?'text':h.indexOf('mailto:')==0?'email':'';if(!e)return;try{if(S.getItem('dh_t_'+e))return;S.setItem('dh_t_'+e,'1')}catch(x){}s(e,where(a))},true);
 var of=window.fetch;if(of){window.fetch=function(url){var p=of.apply(this,arguments);if(url==='/api/quote'){p.then(function(res){if(res.ok)s('quote',document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.quick')?'Top of page':'Quote form')},function(){})}return p}}})();</script>
+<script src="/quick-photos.js" defer></script>
 </body>
 </html>
