@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
   catch (e) { res.statusCode = 200; return res.end(page('Leads', '<h1>Leads</h1><p>Could not load the report right now. Try again in a minute.</p>')); }
   const log = (results.pop() || []).map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean);
 
-  const pages = {}, sources = {}, landing = {}, tot = { view: 0, visit: 0, call: 0, text: 0, email: 0, quote: 0 };
+  const pages = {}, sources = {}, landing = {}, tot = { view: 0, visit: 0, call: 0, text: 0, email: 0, quote: 0, est_start: 0, est_done: 0 };
   const P = (p) => (pages[p] = pages[p] || { view: 0, call: 0, text: 0, email: 0, quote: 0 });
   const S = (s) => (sources[s] = sources[s] || { visit: 0, call: 0, text: 0, email: 0, quote: 0 });
   results.forEach((arr) => {
@@ -75,6 +75,7 @@ module.exports = async (req, res) => {
       if ((m = f.match(/^v\|(.*)$/))) { P(m[1]).view += n; tot.view += n; }
       else if ((m = f.match(/^s\|(.*)$/))) { S(m[1]).visit += n; tot.visit += n; }
       else if ((m = f.match(/^l\|(.*)$/))) { landing[m[1]] = (landing[m[1]] || 0) + n; }
+      else if ((m = f.match(/^(est_start|est_done)\|/))) { tot[m[1]] += n; }
       else if ((m = f.match(/^(call|text|email|quote)\|(.*)$/))) { P(m[2])[m[1]] += n; tot[m[1]] += n; }
       else if ((m = f.match(/^(call|text|email|quote)@(.*)$/))) { S(m[2])[m[1]] += n; }
     }
@@ -102,6 +103,7 @@ module.exports = async (req, res) => {
 <div class="tile hi"><b>${tot.text}</b><span>Text button taps</span></div>
 <div class="tile hi"><b>${tot.quote}</b><span>Quote forms sent</span></div>
 <div class="tile"><b>${tot.email}</b><span>Email button taps</span></div>
+<div class="tile"><b>${tot.est_start} / ${tot.est_done}</b><span>Load calculator: started / finished</span></div>
 <div class="tile"><b>${rate}</b><span>Visits with a tap or quote form</span></div>
 </div>
 <h2>Where leads come from</h2>

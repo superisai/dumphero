@@ -3,6 +3,7 @@
 const C = require('./_lib/core');
 
 const EVENTS = ['view', 'call', 'text', 'email', 'quote'];
+const CALC = ['est_start', 'est_done']; // load calculator use: counted, but not a lead
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|gtmetrix|facebookexternalhit|embedly|curl|wget|python|node-fetch|axios|vercel/i;
 const DAY_TTL = 400 * 86400;
 
@@ -58,7 +59,7 @@ module.exports = async (req, res) => {
     if (Buffer.isBuffer(body)) body = body.toString('utf8');
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
     if (!body || typeof body !== 'object') body = {};
-    const e = EVENTS.includes(body.e) ? body.e : null;
+    const e = EVENTS.includes(body.e) || CALC.includes(body.e) ? body.e : null;
     if (!e) { res.statusCode = 400; return res.end(); }
     const path = cleanPath(body.p);
     if (path.startsWith('/portal') || path.startsWith('/api')) { res.statusCode = 204; return res.end(); }
@@ -68,6 +69,8 @@ module.exports = async (req, res) => {
     if (e === 'view') {
       cmds.push(['HINCRBY', key, 'v|' + path, 1]);
       if (body.f) { cmds.push(['HINCRBY', key, 's|' + src, 1]); cmds.push(['HINCRBY', key, 'l|' + path, 1]); }
+    } else if (CALC.includes(e)) {
+      cmds.push(['HINCRBY', key, e + '|' + path, 1]);
     } else {
       cmds.push(['HINCRBY', key, e + '|' + path, 1]);
       cmds.push(['HINCRBY', key, e + '@' + src, 1]);
